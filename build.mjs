@@ -1,12 +1,14 @@
 // يجهز نسخة النشر في مجلد dist، ويكتب config.js من متغيرات البيئة.
 // على Vercel: المتغيرات تجي من لوحة Vercel (Environment Variables).
 // على جهازك: تجي من ملف .env.
-// التشغيل:  node scripts/build.mjs
-import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync } from 'node:fs';
+// التشغيل:  node build.mjs  (أو node scripts/build.mjs)
+// يشتغل سواء كانت الملفات في مجلداتها (js و fonts و icons) أو كلها في مكان واحد.
+import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, cpSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, basename } from 'node:path';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const here = dirname(fileURLToPath(import.meta.url));
+const root = basename(here) === 'scripts' ? join(here, '..') : here;
 const out = join(root, 'dist');
 
 // ١. المتغيرات: من البيئة أول، وإذا ما لقاها يقرا .env
@@ -34,7 +36,19 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
 const files = ['index.html', 'login.html', 'documents.html', 'add.html', 'settings.html', 'style.css', 'sw.js', 'manifest.json'];
 for (const f of files) cpSync(join(root, f), join(out, f));
-for (const d of ['js', 'fonts', 'icons']) cpSync(join(root, d), join(out, d), { recursive: true });
+// المجلدات: إذا موجودة ننسخها، وإذا الملفات مرفوعة بدون مجلدات نرتبها في مكانها
+const top = readdirSync(root);
+const place = (dir, test) => {
+  mkdirSync(join(out, dir), { recursive: true });
+  if (existsSync(join(root, dir))) cpSync(join(root, dir), join(out, dir), { recursive: true });
+  for (const f of top.filter(test)) cpSync(join(root, f), join(out, dir, f));
+};
+place('js', (f) => f === 'app.js');
+place('fonts', (f) => f.endsWith('.woff2'));
+place('icons', (f) => f.endsWith('.png'));
+for (const need of ['js/app.js', 'fonts/thmanyahsans-Regular.woff2', 'icons/icon-192.png']) {
+  if (!existsSync(join(out, need))) { console.error('ناقص ملف: ' + need); process.exit(1); }
+}
 
 // ٣. config.js
 writeFileSync(join(out, 'config.js'),
