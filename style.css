@@ -1,0 +1,72 @@
+/* نبّهني: الأنماط المشتركة (مأخوذة من التصميم) */
+@font-face { font-family: 'Thmanyah Sans'; src: url(fonts/thmanyahsans-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Thmanyah Sans'; src: url(fonts/thmanyahsans-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Thmanyah Sans'; src: url(fonts/thmanyahsans-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Thmanyah Serif Display'; src: url(fonts/thmanyahserifdisplay-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  --yellow: #FCC934; --yellow-tint: #FEF3CF;
+  --ink: #1A1A1A; --muted: #5F6670; --line: #E3E6EA; --field: #D5D9DE; --bg: #F6F7F9;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: 'Thmanyah Sans', system-ui, sans-serif; color: var(--ink); background: #E9ECEF;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--ink); }
+button { font-family: inherit; }
+.serif { font-family: 'Thmanyah Serif Display', serif; font-weight: 700; }
+[hidden] { display: none !important; }
+
+/* إطار الجوال: بعرض الشاشة على الجوال، وفي النص على الكمبيوتر */
+.app { position: relative; max-width: 430px; min-height: 100vh; margin: 0 auto; background: var(--bg); display: flex; flex-direction: column; overflow-x: hidden; }
+.app.white { background: #FFFFFF; }
+
+.topbar { background: #FFFFFF; padding: 16px 16px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
+.topbar h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.pagehead { background: #FFFFFF; padding: 22px 20px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+.pagehead h1 { margin: 0; font-size: 30px; }
+.iconbtn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; background: none; cursor: pointer; position: relative; text-decoration: none; }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 56px; border-radius: 12px; font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; }
+.btn-primary { background: var(--yellow); color: var(--ink); }
+.btn-primary:disabled { opacity: .6; cursor: wait; }
+.btn-outline { background: #FFFFFF; border: 1.5px solid var(--ink); color: var(--ink); font-weight: 500; }
+.btn-quiet { background: none; height: 44px; font-size: 16px; font-weight: 400; color: var(--muted); }
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+.label { font-size: 15px; font-weight: 500; }
+.optional { font-size: 13px; font-weight: 400; color: var(--muted); }
+.f { height: 52px; width: 100%; border: 1.5px solid var(--field); border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 16px; background: #FFFFFF; color: var(--ink); }
+.f:focus { outline: 2px solid var(--yellow); outline-offset: 1px; border-color: var(--yellow); }
+textarea.f { height: 64px; padding: 12px 14px; resize: none; font-size: 15px; }
+select.f { padding: 0 10px; }
+
+.seg { display: flex; background: #E9ECEF; border-radius: 10px; padding: 3px; gap: 3px; }
+.seg button { flex: 1; height: 38px; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; background: transparent; color: var(--ink); }
+.seg button[aria-pressed="true"] { background: #FFFFFF; }
+
+.upload { height: 84px; width: 100%; border: 1.5px dashed #B9BFC6; border-radius: 12px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.upload.small { height: 64px; flex-direction: row; gap: 8px; }
+
+.error { margin: 0; font-size: 14px; color: #B01F35; background: #FBE4E7; border-radius: 10px; padding: 10px 12px; }
+.info { margin: 0; font-size: 14px; color: #0B6E61; background: #DFF3F0; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+
+/* شريط التنقل */
+.nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 84px; background: #FFFFFF; border-radius: 24px 24px 0 0; box-shadow: 0 -1px 0 var(--line); display: flex; align-items: center; justify-content: space-around; padding-bottom: 8px; z-index: 5; }
+.nav a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--muted); font-size: 13px; min-width: 64px; }
+.nav a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.nav .plus { width: 44px; height: 44px; border-radius: 14px; background: var(--yellow); display: flex; align-items: center; justify-content: center; }
+
+/* البطاقات */
+.card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; }
+.typecard { display: flex; align-items: center; gap: 14px; padding: 12px 14px; text-decoration: none; color: var(--ink); width: 100%; text-align: right; cursor: pointer; font-size: inherit; }
+.typeicon { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--yellow-tint); display: flex; align-items: center; justify-content: center; }
+
+/* النافذة السفلية */
+.backdrop { position: fixed; inset: 0; background: rgba(26,26,26,0.5); z-index: 10; }
+.sheet { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 16px; z-index: 11; max-height: 92vh; overflow-y: auto; }
+.handle { width: 56px; height: 5px; border-radius: 3px; background: var(--field); align-self: center; }
+
+.spinner { padding: 40px; text-align: center; color: var(--muted); }

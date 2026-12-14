@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نبّهني: وثائقي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#FCC934">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نبّهني">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<style>
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tile { background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tile b { font-size: 22px; line-height: 1.2; }
+  .tile span { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .chip { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--field); background: #FFFFFF; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--yellow-tint); border-color: var(--yellow); font-weight: 700; }
+  .doc { background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .doc-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .badge { flex: none; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 10px; }
+  .renew { font-size: 14px; font-weight: 700; background: var(--yellow); border: none; padding: 0 16px; height: 36px; border-radius: 10px; cursor: pointer; color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="pagehead">
+    <h1 class="serif">وثائقي</h1>
+    <span class="iconbtn" aria-label="التنبيهات" role="img">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+      <span id="bellDot" hidden style="position: absolute; top: 8px; left: 9px; width: 9px; height: 9px; border-radius: 50%; background: #E0344B; border: 2px solid #FFFFFF"></span>
+    </span>
+  </header>
+
+  <p id="loading" class="spinner">جاري تحميل وثائقك...</p>
+  <p id="loadError" class="error" role="alert" hidden style="margin: 16px"></p>
+
+  <!-- القائمة الفاضية -->
+  <section id="empty" hidden style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px 32px 140px">
+    <div style="width: 140px; height: 140px; border-radius: 50%; background: var(--yellow-tint); display: flex; align-items: center; justify-content: center">
+      <div style="width: 76px; height: 76px; border-radius: 50%; background: var(--yellow); display: flex; align-items: center; justify-content: center">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+      </div>
+    </div>
+    <h2 style="margin: 8px 0 0; font-size: 22px; font-weight: 700; text-align: center">ما عندك وثائق للحين</h2>
+    <p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted); text-align: center">أضف أول وثيقة، ونذكّرك قبل ما تنتهي.</p>
+    <a class="btn btn-primary" href="add.html" style="margin-top: 8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>أضف وثيقة</a>
+  </section>
+
+  <!-- القائمة -->
+  <section id="list" hidden style="padding: 14px 16px 110px; display: flex; flex-direction: column; gap: 12px">
+    <div id="banner" role="alert" hidden style="display: flex; align-items: center; gap: 12px; background: #FBE4E7; border: 1px solid #E0344B; border-radius: 14px; padding: 12px 14px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B01F35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17v.5"/></svg>
+      <span id="bannerText" style="font-size: 14px; line-height: 1.5"></span>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b id="nValid">٠</b><span><i class="dot" style="background: #0F9D8A"></i>سارية</span></div>
+      <div class="tile"><b id="nSoon">٠</b><span><i class="dot" style="background: #3B82C4"></i>قربت</span></div>
+      <div class="tile"><b id="nUrgent">٠</b><span><i class="dot" style="background: #E0344B"></i>عاجلة</span></div>
+      <div class="tile"><b id="nExpired">٠</b><span><i class="dot" style="background: #7A1F2B"></i>منتهية</span></div>
+    </div>
+    <div id="chips" class="chips" role="group" aria-label="فلترة حسب صاحب الوثيقة"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--muted)">
+      <span id="count"></span><span>الأقرب انتهاءً أولاً</span>
+    </div>
+    <div id="cards" style="display: flex; flex-direction: column; gap: 12px"></div>
+  </section>
+
+  <nav class="nav">
+    <a href="documents.html" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FEF3CF" stroke="#1A1A1A" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5" fill="none"/></svg>وثائقي</a>
+    <a href="add.html" aria-label="إضافة وثيقة"><span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>إضافة</a>
+    <a href="settings.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5F6670" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>الإعدادات</a>
+  </nav>
+</main>
+
+<!-- نافذة التجديد -->
+<div id="backdrop" class="backdrop" hidden></div>
+<form id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="rTitle" hidden novalidate>
+  <div class="handle"></div>
+  <div style="display: flex; align-items: center; gap: 12px">
+    <span id="rIcon" class="doc-icon" style="width: 46px; height: 46px"></span>
+    <span style="display: flex; flex-direction: column; gap: 2px"><span id="rTitle" style="font-size: 20px; font-weight: 700"></span><span id="rSub" style="font-size: 14px; color: var(--muted)"></span></span>
+  </div>
+  <div class="field"><span class="label">تاريخ الانتهاء الجديد</span><div id="rDate" style="display: flex; flex-direction: column; gap: 8px"></div></div>
+  <div class="field">
+    <span class="label">صورة الوثيقة الجديدة <span class="optional">(اختياري)</span></span>
+    <label class="upload small"><input id="rFile" type="file" accept="image/*,application/pdf" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><span id="rFileName">ارفع صورة أو ملف PDF</span></label>
+  </div>
+  <p class="info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6E61" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>بعد الحفظ ترجع البطاقة خضراء، والتنبيهات تبدأ من جديد.</p>
+  <p id="rMsg" class="error" role="alert" hidden></p>
+  <button id="rSave" class="btn btn-primary" type="submit">حفظ</button>
+  <button id="rCancel" class="btn btn-quiet" type="button">إلغاء</button>
+</form>
+
+<script type="module">
+  import { supabase, requireUser, daysLeft, statusOf, formatDate, toArabic, esc, mountDatePicker, uploadImage, arabicError, beep } from './js/app.js';
+
+  const user = await requireUser();
+  const $ = (id) => document.getElementById(id);
+  const DOC_ICON = (ink) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>`;
+  let docs = [];
+  let filter = 'الكل';
+
+  async function load() {
+    const { data, error } = await supabase
+      .from('documents')
+      .select('id, doc_type, owner_name, expiry_date, calendar, note, image_path')
+      .order('expiry_date', { ascending: true });
+    $('loading').hidden = true;
+    if (error) { $('loadError').textContent = arabicError(error); $('loadError').hidden = false; return; }
+    docs = data.map((d) => ({ ...d, days: daysLeft(d.expiry_date) }));
+    render();
+  }
+
+  function render() {
+    $('empty').hidden = docs.length > 0;
+    $('list').hidden = docs.length === 0;
+    if (!docs.length) return;
+
+    const st = docs.map((d) => statusOf(d.days).key);
+    const n = (k) => toArabic(st.filter((s) => s === k).length);
+    $('nValid').textContent = n('valid'); $('nSoon').textContent = n('soon');
+    $('nUrgent').textContent = n('urgent'); $('nExpired').textContent = n('expired');
+
+    // الشريط الأحمر: المنتهية والعاجلة
+    const hot = docs.filter((d) => d.days <= 7);
+    $('banner').hidden = hot.length === 0;
+    $('bellDot').hidden = hot.length === 0;
+    if (hot.length) {
+      const parts = hot.slice(0, 3).map((d) => `${esc(d.doc_type)} · ${esc(d.owner_name)} ${d.days < 0 ? 'انتهت' : statusOf(d.days).left.replace('باقي', 'باقي لها')}`);
+      const head = hot.length === 1 ? 'وثيقة تحتاج تجديد الحين:' : `${toArabic(hot.length)} وثائق تحتاج تجديد الحين:`;
+      $('bannerText').innerHTML = `<b>${head}</b> ${parts.join('، ')}${hot.length > 3 ? '...' : '.'}`;
+    }
+
+    // أزرار الفلترة
+    const owners = ['الكل', ...new Set(docs.map((d) => d.owner_name))];
+    if (!owners.includes(filter)) filter = 'الكل';
+    $('chips').innerHTML = owners.map((o) => `<button type="button" class="chip" aria-pressed="${o === filter}" data-owner="${esc(o)}">${esc(o)}</button>`).join('');
+
+    const shown = filter === 'الكل' ? docs : docs.filter((d) => d.owner_name === filter);
+    $('count').textContent = `عدد الوثائق: ${toArabic(shown.length)}`;
+    $('cards').innerHTML = shown.map((d) => {
+      const s = statusOf(d.days);
+      const when = d.days < 0 ? 'انتهت' : 'تنتهي';
+      return `<article class="doc" style="border: 1.5px solid ${s.edge}">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span class="doc-icon" style="background: ${s.tint}">${DOC_ICON(s.ink)}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">${esc(d.doc_type)}</span><span style="font-size: 13px; color: var(--muted)">${esc(d.owner_name)}</span></span>
+          <span class="badge" style="color: ${s.ink}; background: ${s.tint}">${s.left}</span>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #EEF0F2; padding-top: 8px; min-height: 36px">
+          <span style="font-size: 13px; color: var(--muted)">${when} ${formatDate(d.expiry_date, d.calendar)}</span>
+          ${s.renew ? `<button type="button" class="renew" data-renew="${d.id}">جدّدتها</button>` : ''}
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  $('chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-owner]');
+    if (b) { filter = b.dataset.owner; render(); }
+  });
+
+  // ---------- التجديد ----------
+  let renewing = null, picker = null;
+  $('cards').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-renew]');
+    if (!b) return;
+    renewing = docs.find((d) => d.id === b.dataset.renew);
+    const s = statusOf(renewing.days);
+    $('rIcon').style.background = s.tint;
+    $('rIcon').innerHTML = DOC_ICON(s.ink);
+    $('rTitle').textContent = `تجديد ${renewing.doc_type}`;
+    $('rSub').textContent = `${renewing.owner_name} · ${renewing.days < 0 ? 'انتهت' : 'تنتهي'} ${formatDate(renewing.expiry_date, renewing.calendar)}`;
+    const next = new Date(renewing.expiry_date); next.setFullYear(next.getFullYear() + 1);
+    picker = mountDatePicker($('rDate'), { calendar: renewing.calendar, iso: next.toISOString().slice(0, 10) });
+    $('rFile').value = ''; $('rFileName').textContent = 'ارفع صورة أو ملف PDF';
+    $('rMsg').hidden = true;
+    $('backdrop').hidden = false; $('sheet').hidden = false;
+  });
+  const closeSheet = () => { $('backdrop').hidden = true; $('sheet').hidden = true; renewing = null; };
+  $('rCancel').addEventListener('click', closeSheet);
+  $('backdrop').addEventListener('click', closeSheet);
+  $('rFile').addEventListener('change', () => { $('rFileName').textContent = $('rFile').files[0]?.name || 'ارفع صورة أو ملف PDF'; });
+
+  $('sheet').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const iso = picker.value();
+    const fail = (t) => { $('rMsg').textContent = t; $('rMsg').hidden = false; };
+    if (!iso) return fail('التاريخ هذا ما هو موجود في التقويم. اختر يوم ثاني.');
+    if (daysLeft(iso) <= 0) return fail('التاريخ الجديد لازم يكون بعد اليوم.');
+    $('rSave').disabled = true;
+    try {
+      const patch = { expiry_date: iso, calendar: picker.calendar };
+      const file = $('rFile').files[0];
+      if (file) patch.image_path = await uploadImage(user.id, file);
+      const { error } = await supabase.from('documents').update(patch).eq('id', renewing.id);
+      if (error) throw error;
+      closeSheet();
+      await load();
+    } catch (err) { fail(arabicError(err)); }
+    finally { $('rSave').disabled = false; }
+  });
+
+  await load();
+  if (docs.some((d) => d.days >= 0 && d.days <= 7)) beep();
+</script>
+</body>
+</html>

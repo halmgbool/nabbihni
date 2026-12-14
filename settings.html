@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نبّهني: الإعدادات</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#FCC934">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نبّهني">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<style>
+  .h { margin: 0 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .r { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 15px; }
+  .d { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+  .switch { flex: none; width: 52px; height: 32px; border-radius: 16px; border: none; padding: 3px; cursor: pointer; background: #C9CED4; display: flex; justify-content: flex-start; }
+  .switch[aria-checked="true"] { background: #0F9D8A; justify-content: flex-end; }
+  .switch span { width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header style="background: #FFFFFF; padding: 28px 24px 20px; border-bottom: 1px solid var(--line)">
+    <h1 class="serif" style="margin: 0; font-size: 30px">الإعدادات</h1>
+  </header>
+  <div style="padding: 20px 16px 110px; display: flex; flex-direction: column; gap: 12px">
+    <h2 class="h">الحساب</h2>
+    <div class="card" style="padding: 14px; display: flex; align-items: center; gap: 12px">
+      <span style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13px; color: var(--muted)">الإيميل</span><span id="email" dir="ltr" style="font-size: 16px; font-weight: 500; text-align: right; overflow-wrap: anywhere"></span></span>
+    </div>
+
+    <h2 class="h" style="margin-top: 12px">التنبيهات</h2>
+    <div class="card" style="padding: 6px 14px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span id="emLabel" style="font-size: 16px; font-weight: 500">أرسل لي التنبيهات على الإيميل</span><span style="font-size: 13px; color: var(--muted)">على نفس إيميل حسابك</span></span>
+        <button id="emailSwitch" type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="emLabel"><span></span></button>
+      </div>
+    </div>
+    <div class="card" style="padding: 6px 14px 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span id="pushLabel" style="font-size: 16px; font-weight: 500">إشعارات الجوال</span><span style="font-size: 13px; color: var(--muted)">توصلك حتى والتطبيق مقفل، كل يوم الساعة ٩ الصبح</span></span>
+        <button id="pushSwitch" type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="pushLabel"><span></span></button>
+      </div>
+      <p id="iosHint" class="info" hidden style="margin-bottom: 8px">في الآيفون: اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وافتح نبّهني من الشاشة الرئيسية وفعّل الإشعارات من هنا.</p>
+      <button id="testPush" type="button" class="btn btn-outline" style="height: 48px; font-size: 16px" hidden>أرسل إشعار تجربة</button>
+      <p id="pushMsg" class="info" role="status" hidden style="margin-top: 8px"></p>
+    </div>
+    <div class="card" style="padding: 8px 14px">
+      <p style="margin: 6px 0 2px; font-size: 15px; font-weight: 700">مواعيد التنبيه</p>
+      <div class="r"><span class="d" style="background: #3B82C4"></span>باقي ٣٠ يوم: تنبيه أول</div>
+      <div class="r"><span class="d" style="background: #F07A4A"></span>باقي ١٤ يوم: تنبيه ثاني</div>
+      <div class="r"><span class="d" style="background: #E0344B"></span>باقي ٧ أيام: تنبيه أخير مع صوت</div>
+      <div class="r"><span class="d" style="background: #7A1F2B"></span>انتهت: البطاقة بالعنابي الغامق</div>
+    </div>
+
+    <h2 class="h" style="margin-top: 12px">للعرض</h2>
+    <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; color: var(--muted); line-height: 1.6">يضيف ٧ وثائق تجريبية لحسابك بحالات مختلفة. يشتغل بس إذا حسابك ما فيه وثائق.</span>
+      <button id="demo" type="button" class="btn btn-outline" style="height: 48px; font-size: 16px">أضف بيانات تجريبية</button>
+      <p id="demoMsg" class="info" role="status" hidden></p>
+    </div>
+
+    <p id="msg" class="error" role="alert" hidden></p>
+    <button id="logout" type="button" class="btn" style="margin-top: 8px; height: 52px; border: 1.5px solid var(--field); background: #FFFFFF; font-size: 16px; font-weight: 500; color: #B01F35">تسجيل خروج</button>
+  </div>
+
+  <nav class="nav">
+    <a href="documents.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5F6670" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>وثائقي</a>
+    <a href="add.html" aria-label="إضافة وثيقة"><span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>إضافة</a>
+    <a href="settings.html" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FEF3CF" stroke="#1A1A1A" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" fill="none"/></svg>الإعدادات</a>
+  </nav>
+</main>
+<script type="module">
+  import { supabase, requireUser, arabicError, toArabic, pushSupported, isIOS, isStandalone, enablePush, disablePush, currentPushSubscription, sendTestPush } from './js/app.js';
+
+  const user = await requireUser();
+  const $ = (id) => document.getElementById(id);
+  const fail = (t) => { $('msg').textContent = t; $('msg').hidden = false; };
+  $('email').textContent = user.email;
+
+  const { data: s } = await supabase.from('settings').select('email_alerts').eq('user_id', user.id).maybeSingle();
+  $('emailSwitch').setAttribute('aria-checked', String(!!s?.email_alerts));
+
+  $('emailSwitch').addEventListener('click', async () => {
+    const on = $('emailSwitch').getAttribute('aria-checked') !== 'true';
+    $('emailSwitch').setAttribute('aria-checked', String(on));
+    const { error } = await supabase.from('settings').upsert({ user_id: user.id, email_alerts: on });
+    if (error) { $('emailSwitch').setAttribute('aria-checked', String(!on)); fail(arabicError(error)); }
+  });
+
+  // ---------- إشعارات الجوال ----------
+  const pushOn = (on) => { $('pushSwitch').setAttribute('aria-checked', String(on)); $('testPush').hidden = !on; };
+  const pushNote = (t, isErr) => { $('pushMsg').textContent = t; $('pushMsg').className = isErr ? 'error' : 'info'; $('pushMsg').hidden = !t; };
+  if (isIOS() && !isStandalone()) $('iosHint').hidden = false;
+  pushOn(pushSupported() && Notification.permission === 'granted' && !!(await currentPushSubscription()));
+
+  $('pushSwitch').addEventListener('click', async () => {
+    const turningOn = $('pushSwitch').getAttribute('aria-checked') !== 'true';
+    $('pushSwitch').disabled = true; pushNote('');
+    try {
+      if (turningOn) {
+        const err = await enablePush(user.id);
+        if (err) { pushNote(err, true); pushOn(false); }
+        else { pushOn(true); pushNote('تم. بتوصلك الإشعارات على هذا الجهاز.'); }
+      } else {
+        await disablePush(user.id); pushOn(false);
+      }
+    } catch (e) { pushNote(arabicError(e), true); }
+    finally { $('pushSwitch').disabled = false; }
+  });
+
+  $('testPush').addEventListener('click', async () => {
+    $('testPush').disabled = true; pushNote('');
+    try {
+      const r = await sendTestPush();
+      pushNote(r?.delivered > 0 ? 'انرسل. لازم يوصلك الإشعار خلال ثواني.' : 'ما لقينا جهاز مسجّل. أطفِ الإشعارات وشغّلها مرة ثانية.', !(r?.delivered > 0));
+    } catch (e) { pushNote(arabicError(e), true); }
+    finally { $('testPush').disabled = false; }
+  });
+
+  $('demo').addEventListener('click', async () => {
+    $('demo').disabled = true;
+    const { data, error } = await supabase.rpc('seed_my_demo_documents');
+    $('demo').disabled = false;
+    if (error) return fail(arabicError(error));
+    $('demoMsg').textContent = data > 0 ? `انضافت ${toArabic(data)} وثائق تجريبية. روح لـ«وثائقي» تشوفها.` : 'حسابك فيه وثائق من قبل، فما انضاف شي.';
+    $('demoMsg').hidden = false;
+  });
+
+  $('logout').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    location.replace('index.html');
+  });
+</script>
+</body>
+</html>

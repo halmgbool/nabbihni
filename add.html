@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نبّهني: إضافة وثيقة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#FCC934">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نبّهني">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+<main class="app">
+  <!-- الخطوة ١: نوع الوثيقة -->
+  <section id="step1" style="display: flex; flex-direction: column">
+    <div class="topbar">
+      <a class="iconbtn" href="documents.html" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <h1>إضافة وثيقة</h1>
+    </div>
+    <div style="padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0 4px 4px; font-size: 18px; font-weight: 700">اختر نوع الوثيقة</h2>
+      <div id="types" style="display: flex; flex-direction: column; gap: 10px"></div>
+    </div>
+  </section>
+
+  <!-- الخطوة ٢: البيانات -->
+  <form id="step2" hidden novalidate style="flex: 1; display: flex; flex-direction: column">
+    <div class="topbar">
+      <button type="button" class="iconbtn" id="back" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <h1>بيانات الوثيقة</h1>
+    </div>
+    <div style="flex: 1; padding: 18px 20px 0; display: flex; flex-direction: column; gap: 16px">
+      <div class="card" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px">
+        <span style="display: flex; align-items: center; gap: 12px"><span id="pickedIcon" class="typeicon" style="width: 40px; height: 40px"></span><span id="pickedName" style="font-size: 16px; font-weight: 700"></span></span>
+        <button type="button" id="change" style="font-size: 14px; font-weight: 500; min-height: 44px; background: none; border: none; text-decoration: underline; cursor: pointer; color: var(--ink)">تغيير</button>
+      </div>
+      <div class="field" id="customWrap" hidden>
+        <label for="custom" class="label">اسم الوثيقة</label>
+        <input id="custom" class="f" type="text" placeholder="مثلاً: تأمين، عقد إيجار، شهادة صحية">
+      </div>
+      <div class="field">
+        <label for="owner" class="label">صاحب الوثيقة</label>
+        <input id="owner" class="f" type="text" placeholder="مثلاً: محمد (عامل)، المنشأة، أنا" list="owners">
+        <datalist id="owners"></datalist>
+      </div>
+      <div class="field"><span class="label">تاريخ الانتهاء</span><div id="date" style="display: flex; flex-direction: column; gap: 8px"></div></div>
+      <div class="field">
+        <span class="label">صورة الوثيقة <span class="optional">(اختياري)</span></span>
+        <label class="upload"><input id="file" type="file" accept="image/*,application/pdf" hidden>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg><span id="fileName">ارفع صورة أو ملف PDF</span></label>
+      </div>
+      <div class="field">
+        <label for="note" class="label">ملاحظة <span class="optional">(اختياري)</span></label>
+        <textarea id="note" class="f" placeholder="أي شي تبي تتذكره"></textarea>
+      </div>
+      <p id="msg" class="error" role="alert" hidden></p>
+    </div>
+    <div style="padding: 12px 20px 28px">
+      <button id="save" class="btn btn-primary" type="submit">حفظ</button>
+    </div>
+  </form>
+</main>
+
+<script type="module">
+  import { supabase, requireUser, mountDatePicker, uploadImage, arabicError } from './js/app.js';
+
+  const user = await requireUser();
+  const $ = (id) => document.getElementById(id);
+  const S = 'width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const ID = `<svg ${S}><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.8-1.5 1.8-2 3-2s2.2.5 3 2M14 10h4M14 13h3"/></svg>`;
+  const TYPES = [
+    { name: 'هوية وطنية', sub: 'لك أو لأحد من عائلتك', cal: 'hijri', icon: ID },
+    { name: 'إقامة', sub: 'إقامات العمال والمقيمين', cal: 'hijri', icon: ID },
+    { name: 'رخصة قيادة', sub: 'رخصتك أو رخص السائقين', cal: 'gregorian', icon: `<svg ${S}><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h5M7 14h8"/></svg>` },
+    { name: 'استمارة', sub: 'رخصة سير المركبة', cal: 'gregorian', icon: `<svg ${S}><path d="M5 16V12l2-5h10l2 5v4z"/><path d="M5 12h14"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/></svg>` },
+    { name: 'رخصة بلدية', sub: 'رخصة المحل من بلدي', cal: 'gregorian', icon: `<svg ${S}><path d="M4 10l2-5h12l2 5"/><path d="M5 10v10h14V10"/><path d="M4 10h16M10 20v-5h4v5"/></svg>` },
+    { name: 'التأكيد السنوي للسجل التجاري', sub: 'كل سنة من تاريخ إصدار السجل', cal: 'gregorian', icon: `<svg ${S}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15l2 2 4-4"/></svg>` },
+    { name: 'كرت العائلة', sub: 'وثيقة أفراد الأسرة', cal: 'hijri', icon: `<svg ${S}><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M3.5 18c.8-2.5 2.5-4 4.5-4s3.7 1.5 4.5 4M11.5 18c.8-2.5 2.5-4 4.5-4s3.7 1.5 4.5 4"/></svg>` },
+    { name: 'أخرى', sub: 'تأمين، عقد إيجار، شهادة صحية...', cal: 'gregorian', icon: `<svg ${S}><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>` }
+  ];
+
+  $('types').innerHTML = TYPES.map((t, i) => `
+    <button type="button" class="card typecard" data-i="${i}">
+      <span class="typeicon">${t.icon}</span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">${t.name}</span><span style="font-size: 13px; color: var(--muted)">${t.sub}</span></span>
+    </button>`).join('');
+
+  // أسماء أصحاب الوثائق اللي استخدمها قبل، كاقتراحات
+  supabase.from('documents').select('owner_name').then(({ data }) => {
+    const names = [...new Set((data || []).map((d) => d.owner_name))];
+    $('owners').innerHTML = names.map((n) => `<option value="${n.replace(/"/g, '&quot;')}">`).join('');
+  });
+
+  let picked = null, picker = null;
+  $('types').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]');
+    if (!b) return;
+    picked = TYPES[Number(b.dataset.i)];
+    $('pickedIcon').innerHTML = picked.icon;
+    $('pickedName').textContent = picked.name;
+    $('customWrap').hidden = picked.name !== 'أخرى';
+    picker = mountDatePicker($('date'), { calendar: picked.cal });
+    $('msg').hidden = true;
+    $('step1').hidden = true; $('step2').hidden = false;
+    scrollTo(0, 0);
+  });
+  const toStep1 = () => { $('step2').hidden = true; $('step1').hidden = false; };
+  $('back').addEventListener('click', toStep1);
+  $('change').addEventListener('click', toStep1);
+  $('file').addEventListener('change', () => { $('fileName').textContent = $('file').files[0]?.name || 'ارفع صورة أو ملف PDF'; });
+
+  $('step2').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fail = (t) => { $('msg').textContent = t; $('msg').hidden = false; };
+    const docType = picked.name === 'أخرى' ? $('custom').value.trim() : picked.name;
+    const owner = $('owner').value.trim();
+    const iso = picker.value();
+    if (!docType) return fail('اكتب اسم الوثيقة.');
+    if (!owner) return fail('اكتب صاحب الوثيقة.');
+    if (!iso) return fail('التاريخ هذا ما هو موجود في التقويم. اختر يوم ثاني.');
+    $('save').disabled = true;
+    try {
+      const file = $('file').files[0];
+      const image_path = file ? await uploadImage(user.id, file) : null;
+      const { error } = await supabase.from('documents').insert({
+        doc_type: docType, owner_name: owner, expiry_date: iso,
+        calendar: picker.calendar, note: $('note').value.trim() || null, image_path
+      });
+      if (error) throw error;
+      location.href = 'documents.html';
+    } catch (err) { fail(arabicError(err)); }
+    finally { $('save').disabled = false; }
+  });
+</script>
+</body>
+</html>
